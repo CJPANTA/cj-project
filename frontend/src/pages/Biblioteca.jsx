@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import PrintButton from '../components/PrintButton';
 import { catalogoAHtml } from '../utils/printService';
-import { supabase } from '../ruta-a-tu-cliente-supabase'; // Ajusta esta ruta a donde tengas tu conexión
+import { supabase } from '../lib/supabaseClient';
 
 export default function Biblioteca({ temaOscuro }) {
   const [libros, setLibros] = useState([]);
