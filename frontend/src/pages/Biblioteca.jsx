@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import PrintButton from '../components/PrintButton';
 import { catalogoAHtml } from '../utils/printService';
+import { supabase } from '../ruta-a-tu-cliente-supabase'; // Ajusta esta ruta a donde tengas tu conexión
 
 export default function Biblioteca({ temaOscuro }) {
   const [libros, setLibros] = useState([]);
@@ -66,8 +67,12 @@ export default function Biblioteca({ temaOscuro }) {
       extension = 'pdf';
     }
 
-    // Construir URL cruda del archivo en GitHub
-    const rawUrl = `https://raw.githubusercontent.com/${GITHUB_USER}/${GITHUB_REPO}/main/BASE_DATOS/02_SISTEMAS/${nombreCodificado}`;
+    // Construir URL pública del archivo en Supabase Storage
+    const { data } = supabase.storage
+      .from('biblioteca-pdfs')
+      .getPublicUrl(nombreLimpio); // Usamos nombreLimpio (sin el encodeURIComponent)
+
+    const rawUrl = data.publicUrl;
 
     // Seleccionar visor según extensión
     let viewerUrl = null;
