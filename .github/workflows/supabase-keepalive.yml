@@ -10,22 +10,18 @@ jobs:
   ping-supabase:
     runs-on: ubuntu-latest
     steps:
-      - name: Ping Supabase REST API (PATCH health_check)
+      - name: Ping Supabase (GET libros)
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
         run: |
-          echo "Despertando a Supabase con escritura real en la BD..."
+          echo "Despertando a Supabase con una lectura a la tabla libros..."
           
-          # Obtenemos la fecha actual en formato ISO 8601 para el JSON
-          FECHA_ACTUAL=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
-          
-          # Hacemos un PATCH (Actualizar) a la fila 1 de la tabla health_check
-          curl -s -w "\nHTTP Status: %{http_code}\n" \
-            -X PATCH "$SUPABASE_URL/rest/v1/health_check?id=eq.1" \
+          # Hacemos un GET (lectura) a la tabla libros. 
+          # Esto es 100% seguro porque tu app ya lee esta tabla.
+          curl -f -s -w "\nHTTP Status: %{http_code}\n" \
+            "$SUPABASE_URL/rest/v1/libros?select=id&limit=1" \
             -H "apikey: $SUPABASE_ANON_KEY" \
-            -H "Authorization: Bearer $SUPABASE_ANON_KEY" \
-            -H "Content-Type: application/json" \
-            -d "{\"last_ping\": \"$FECHA_ACTUAL\"}"
+            -H "Authorization: Bearer $SUPABASE_ANON_KEY"
             
-          echo " -> Petición completada. Supabase debería estar activo."
+          echo " -> Lectura completada. Supabase está activo."
