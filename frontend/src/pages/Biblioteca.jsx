@@ -12,6 +12,26 @@ export default function Biblioteca({ temaOscuro }) {
   const [busqueda, setBusqueda] = useState('');
   const [cargando, setCargando] = useState(true);
   const [mostrarAdmin, setMostrarAdmin] = useState(false); // NUEVO ESTADO
+  const [esAdmin, setEsAdmin] = useState(false);
+
+  // Validar si el usuario actual es Admin (rol 1)
+  useEffect(() => {
+    const verificarRol = async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (session?.user) {
+        const { data: perfil } = await supabase
+          .from('profiles')
+          .select('rol')
+          .eq('id', session.user.id)
+          .single();
+        
+        if (perfil && perfil.rol === 1) {
+          setEsAdmin(true);
+        }
+      }
+    };
+    verificarRol();
+  }, []);
 
   useEffect(() => {
     const cargarDatos = async () => {
@@ -142,12 +162,14 @@ export default function Biblioteca({ temaOscuro }) {
             {cargando ? '🔄 Sincronizando...' : `${libros.length} TÍTULOS`}
           </div>
           
-          <button 
-            onClick={() => setMostrarAdmin(!mostrarAdmin)} 
-            className={`px-4 py-2 rounded-lg border text-[10px] font-black uppercase tracking-widest transition-all ${temaOscuro ? 'bg-purple-500/10 border-purple-500/30 text-purple-400 hover:bg-purple-500/20' : 'bg-purple-50 border-purple-200 text-purple-600 hover:bg-purple-100'}`}
-          >
-            {mostrarAdmin ? '← Volver' : '⚙️ Panel Admin'}
-          </button>
+          {esAdmin && (
+            <button 
+              onClick={() => setMostrarAdmin(!mostrarAdmin)} 
+              className={`px-4 py-2 rounded-lg border text-[10px] font-black uppercase tracking-widest transition-all ${temaOscuro ? 'bg-purple-500/10 border-purple-500/30 text-purple-400 hover:bg-purple-500/20' : 'bg-purple-50 border-purple-200 text-purple-600 hover:bg-purple-100'}`}
+            >
+              {mostrarAdmin ? '← Volver' : '⚙️ Panel Admin'}
+            </button>
+          )}
 
           <PrintButton
             titulo="Biblioteca de Sistemas"
