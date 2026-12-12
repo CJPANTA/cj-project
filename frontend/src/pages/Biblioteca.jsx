@@ -52,27 +52,33 @@ export default function Biblioteca({ temaOscuro }) {
   // NUEVO: Preparar el visor con detección de extensión
   // ============================================================
   const prepararLector = (item) => {
-    const nombreOriginal = item.TITULO_LIBRO || 'documento_desconocido';
-    // Limpiar y codificar el nombre para URL
-    const nombreLimpio = nombreOriginal.replace(/\s+/g, '_').normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-    const nombreCodificado = encodeURIComponent(nombreLimpio);
+    // Tomamos el nombre exacto del CSV
+    let nombreArchivo = item.TITULO_LIBRO || 'documento_desconocido.pdf';
+    
+    // Reemplazamos espacios por guiones bajos (por si las dudas)
+    nombreArchivo = nombreArchivo.replace(/\s+/g, '_');
+
+    // Si por error no tiene extensión, le ponemos .pdf
+    if (!nombreArchivo.toLowerCase().endsWith('.pdf') && !nombreArchivo.toLowerCase().endsWith('.pptx') && !nombreArchivo.toLowerCase().endsWith('.ppt')) {
+      nombreArchivo += '.pdf';
+    }
 
     // Detectar extensión
-    let extension = '';
-    const match = nombreOriginal.match(/\.([^.]+)$/);
+    let extension = 'pdf';
+    const match = nombreArchivo.match(/\.([^.]+)$/);
     if (match) {
       extension = match[1].toLowerCase();
-    } else {
-      // Si no tiene extensión, asumimos que es PDF (por compatibilidad)
-      extension = 'pdf';
     }
 
     // Construir URL pública del archivo en Supabase Storage
     const { data } = supabase.storage
       .from('biblioteca-pdfs')
-      .getPublicUrl(nombreLimpio); // Usamos nombreLimpio (sin el encodeURIComponent)
-
+      .getPublicUrl(nombreArchivo); 
+    
     const rawUrl = data.publicUrl;
+
+    // Título bonito para mostrar en pantalla (sin guiones bajos ni .pdf)
+    const tituloPantalla = nombreArchivo.replace(`.${extension}`, '').replace(/_/g, ' ');
 
     // Seleccionar visor según extensión
     let viewerUrl = null;
@@ -84,12 +90,11 @@ export default function Biblioteca({ temaOscuro }) {
     } else if (esPpt) {
       viewerUrl = `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(rawUrl)}`;
     } else {
-      // Para otros formatos (no soportados), solo ofrecemos descarga
       viewerUrl = null;
     }
 
     setArchivoSeleccionado({
-      titulo: nombreOriginal.replace(/_/g, ' '),
+      titulo: tituloPantalla,
       autor: item.AUTOR || 'Institucional',
       viewer: viewerUrl,
       download: rawUrl,
